@@ -11,15 +11,26 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
+
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/links")
 public class UrlController {
 
 
     private final IUrlService service;
 
-    @PostMapping()
+
+    @GetMapping("/health")
+    public ResponseEntity<Map<String,String>> checkHealth(){
+
+        Map<String,String> response = Map.of("status","ok");
+
+        return ResponseEntity.ok(response);
+    }
+
+
+    @PostMapping("/links")
     public ResponseEntity<CreateLinkResponse> createLink (@RequestBody@Valid CreateLinkRequest request){
 
         CreateLinkResponse response = service.createLink(request);
@@ -28,7 +39,7 @@ public class UrlController {
 
     }
 
-    @GetMapping("/{code}")
+    @GetMapping("/links/{code}")
     public ResponseEntity<RetrieveLinkResponse> getLink(@PathVariable String code){
 
         RetrieveLinkResponse response = service.findByCode(code);
@@ -36,7 +47,7 @@ public class UrlController {
         return ResponseEntity.ok(response);
     }
 
-    @DeleteMapping("/{code}")
+    @DeleteMapping("/links/{code}")
     public ResponseEntity<Void> deleteLink(@PathVariable String code){
 
         service.deleteLink(code);
