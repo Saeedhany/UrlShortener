@@ -4,6 +4,7 @@ package com.saeed.urlshortener.url.controller;
 import com.saeed.urlshortener.dtos.CreateLinkRequest;
 import com.saeed.urlshortener.dtos.CreateLinkResponse;
 import com.saeed.urlshortener.dtos.RetrieveLinkResponse;
+import com.saeed.urlshortener.dtos.VisitsDto;
 import com.saeed.urlshortener.url.Service.IUrlService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -53,6 +54,14 @@ public class UrlController {
         service.deleteLink(code);
 
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/links/{code}/visits")
+    public ResponseEntity<VisitsDto> recordVisit(@PathVariable String code){
+
+       VisitsDto response = service.recordVisit(code);
+
+        return ResponseEntity.ok(response);
     }
 
 

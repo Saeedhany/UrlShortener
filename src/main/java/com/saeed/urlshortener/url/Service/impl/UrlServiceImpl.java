@@ -4,6 +4,7 @@ import com.saeed.urlshortener.Entity.UrlEntity;
 import com.saeed.urlshortener.dtos.CreateLinkRequest;
 import com.saeed.urlshortener.dtos.CreateLinkResponse;
 import com.saeed.urlshortener.dtos.RetrieveLinkResponse;
+import com.saeed.urlshortener.dtos.VisitsDto;
 import com.saeed.urlshortener.exception.CodeGenerationFailedException;
 import com.saeed.urlshortener.exception.SlugIsAlreadyInUse;
 import com.saeed.urlshortener.exception.UrlNotFoundException;
@@ -48,6 +49,12 @@ public  class UrlServiceImpl implements IUrlService {
         repository.delete(url);
 
 
+    }
+
+    @Override
+    public VisitsDto recordVisit(String code) {
+
+        return addVisit(code);
     }
 
 
@@ -146,4 +153,26 @@ public  class UrlServiceImpl implements IUrlService {
 
         return response;
     }
+
+    private VisitsDto addVisit(String code){
+
+        UrlEntity url = repository.findByCode(code)
+                .orElseThrow( () -> new UrlNotFoundException("Code " + code + " is not found!"));
+
+        int clicks = url.getClicks()+1;
+
+        url.setClicks(clicks);
+
+        repository.save(url);
+
+        return new VisitsDto(url.getId(),
+                url.getUrl(),
+                url.getCode(),
+                url.getClicks(),
+                url.getCreatedAt(),
+                url.getUpdatedAt());
+
+    }
+
+
 }
