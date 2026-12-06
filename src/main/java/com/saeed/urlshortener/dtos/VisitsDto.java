@@ -1,0 +1,11 @@
+package com.saeed.urlshortener.dtos;
+
+import com.saeed.urlshortener.Entity.UrlEntity;
+
+import java.io.Serializable;
+
+/**
+ * DTO for {@link UrlEntity}
+ */
+public record VisitsDto(String id, String url, String code, int clicks) implements Serializable {
+}
