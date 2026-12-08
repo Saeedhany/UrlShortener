@@ -1,10 +1,7 @@
 package com.saeed.urlshortener.url.Service.impl;
 
 import com.saeed.urlshortener.Entity.UrlEntity;
-import com.saeed.urlshortener.dtos.CreateLinkRequest;
-import com.saeed.urlshortener.dtos.CreateLinkResponse;
-import com.saeed.urlshortener.dtos.RetrieveLinkResponse;
-import com.saeed.urlshortener.dtos.VisitsDto;
+import com.saeed.urlshortener.dtos.*;
 import com.saeed.urlshortener.exception.CodeGenerationFailedException;
 import com.saeed.urlshortener.exception.SlugIsAlreadyInUse;
 import com.saeed.urlshortener.exception.UrlNotFoundException;
@@ -14,7 +11,13 @@ import com.saeed.urlshortener.utility.ShortCodeGenerator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.crossstore.ChangeSetPersister;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -57,6 +60,12 @@ public  class UrlServiceImpl implements IUrlService {
         return addVisit(code);
     }
 
+
+    @Override
+    public SearchLinksResponse searchLinks(String code, int page, int pageSize) {
+
+        return searchLogic(code, page, pageSize);
+    }
 
 
 
@@ -172,6 +181,38 @@ public  class UrlServiceImpl implements IUrlService {
                 url.getCreatedAt(),
                 url.getUpdatedAt());
 
+    }
+
+
+    private SearchLinksResponse searchLogic(String code, int page, int pageSize){
+        Pageable pageable = PageRequest.of(
+                page-1,
+                pageSize,
+                Sort.by(Sort.Direction.DESC, "createdAt")
+        );
+
+        Page<UrlEntity> links;
+
+        if(code==null || code.isBlank()){
+
+            links = repository.findAll(pageable);
+        }else{
+
+            links = repository.findByCodeContaining(pageable, code);
+
+        }
+
+        Page<RetrieveLinkResponse> linkResponses =
+                links.map(this::toRetrieveLinkDto);
+
+
+
+        return new SearchLinksResponse(linkResponses.getContent(),
+                linkResponses.getNumber() + 1,
+                linkResponses.getSize(),
+                linkResponses.getTotalElements(),
+                linkResponses.getTotalPages()
+        );
     }
 
 

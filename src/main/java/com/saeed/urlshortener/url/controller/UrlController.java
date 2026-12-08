@@ -1,15 +1,16 @@
 package com.saeed.urlshortener.url.controller;
 
 
-import com.saeed.urlshortener.dtos.CreateLinkRequest;
-import com.saeed.urlshortener.dtos.CreateLinkResponse;
-import com.saeed.urlshortener.dtos.RetrieveLinkResponse;
-import com.saeed.urlshortener.dtos.VisitsDto;
+import com.saeed.urlshortener.dtos.*;
 import com.saeed.urlshortener.url.Service.IUrlService;
+import jakarta.annotation.Nullable;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -62,6 +63,21 @@ public class UrlController {
        VisitsDto response = service.recordVisit(code);
 
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/links")
+    @Validated
+    public ResponseEntity<SearchLinksResponse> searchLinks(@RequestParam(required = false) String code,
+                                                           @RequestParam @Min(value = 1, message = "page value must start from 1") int page,
+                                                           @RequestParam @Min(value = 1, message = "pageSize value must start from 1")
+                                                               @Max(value = 100, message = " max pageSize value is 100")
+                                                               int pageSize){
+
+
+        SearchLinksResponse response = service.searchLinks(code, page, pageSize);
+
+        return ResponseEntity.ok(response);
+
     }
 
 

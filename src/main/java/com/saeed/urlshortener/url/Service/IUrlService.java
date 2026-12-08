@@ -1,9 +1,6 @@
 package com.saeed.urlshortener.url.Service;
 
-import com.saeed.urlshortener.dtos.CreateLinkRequest;
-import com.saeed.urlshortener.dtos.CreateLinkResponse;
-import com.saeed.urlshortener.dtos.RetrieveLinkResponse;
-import com.saeed.urlshortener.dtos.VisitsDto;
+import com.saeed.urlshortener.dtos.*;
 
 public interface IUrlService {
 
@@ -15,4 +12,6 @@ public interface IUrlService {
     void deleteLink(String code);
 
     VisitsDto recordVisit(String code);
+
+    SearchLinksResponse searchLinks(String code, int page, int pageSize);
 }
