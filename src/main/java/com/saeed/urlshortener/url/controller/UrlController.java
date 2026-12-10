@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
+import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -24,6 +25,7 @@ public class UrlController {
 
 
     @GetMapping("/health")
+    @Tool(name = "checkHealth", description = "checks server health")
     public ResponseEntity<Map<String,String>> checkHealth(){
 
         Map<String,String> response = Map.of("status","ok");
@@ -33,6 +35,7 @@ public class UrlController {
 
 
     @PostMapping("/links")
+    @Tool(name = "createLink", description = "Create a new Link by sending url and code is optional")
     public ResponseEntity<CreateLinkResponse> createLink (@RequestBody@Valid CreateLinkRequest request){
 
         CreateLinkResponse response = service.createLink(request);
@@ -42,6 +45,7 @@ public class UrlController {
     }
 
     @GetMapping("/links/{code}")
+    @Tool(name = "retrieveLink", description = "Get one link by code")
     public ResponseEntity<RetrieveLinkResponse> getLink(@PathVariable String code){
 
         RetrieveLinkResponse response = service.findByCode(code);
@@ -50,6 +54,7 @@ public class UrlController {
     }
 
     @DeleteMapping("/links/{code}")
+    @Tool(name = "DeleteLink", description = "Delete one Link by code")
     public ResponseEntity<Void> deleteLink(@PathVariable String code){
 
         service.deleteLink(code);
@@ -58,6 +63,7 @@ public class UrlController {
     }
 
     @PostMapping("/links/{code}/visits")
+    @Tool(name = "recordVisit", description = "Increment the number of visits for a specific code")
     public ResponseEntity<VisitsDto> recordVisit(@PathVariable String code){
 
        VisitsDto response = service.recordVisit(code);
@@ -67,6 +73,7 @@ public class UrlController {
 
     @GetMapping("/links")
     @Validated
+    @Tool(name = "searchLinks", description = "search about link by its code or retrieve all")
     public ResponseEntity<SearchLinksResponse> searchLinks(@RequestParam(required = false) String code,
                                                            @RequestParam @Min(value = 1, message = "page value must start from 1") int page,
                                                            @RequestParam @Min(value = 1, message = "pageSize value must start from 1")
